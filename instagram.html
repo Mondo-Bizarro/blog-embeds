@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Instagram投稿</title>
+<style>
+html,body{margin:0;padding:0;background:transparent}
+#instagram-container{display:flow-root;box-sizing:border-box;width:100%;max-width:540px;margin:0 auto}
+#instagram-container blockquote.instagram-media,
+#instagram-container iframe.instagram-media{
+ display:block!important;width:100%!important;max-width:540px!important;min-width:0!important;
+ margin:0 auto!important;box-sizing:border-box!important;background:white!important;
+ border:1px solid #dbdbdb!important;border-radius:3px!important;box-shadow:none!important;padding:0!important;
+}
+#instagram-container blockquote.instagram-media a{display:block;text-align:center;padding:24px;font:14px Arial,sans-serif;color:#3757a8}
+</style>
+</head>
+<body>
+<main id="instagram-container"></main>
+<script>
+(function(){
+  'use strict';
+  var box=document.getElementById('instagram-container');
+  var query=new URLSearchParams(location.search);
+  var post=query.get('post')||'';
+  var kind=query.get('kind')||'p';
+  var target='*';
+  try {if(document.referrer)target=new URL(document.referrer).origin;} catch(e){}
+  function report(){
+    if(window.parent!==window){
+      var height=Math.max(100,Math.ceil(box.getBoundingClientRect().height)+2);
+      window.parent.postMessage({type:'mondo-embed-height',height:height},target);
+    }
+  }
+  if(window.ResizeObserver)new ResizeObserver(report).observe(box);
+  window.addEventListener('load',report);
+  window.addEventListener('resize',report);
+  window.addEventListener('message',function(e){
+    if(e.source===window.parent&&(target==='*'||e.origin===target)&&e.data&&e.data.type==='mondo-embed-request')report();
+  });
+  if(!/^[A-Za-z0-9_-]{5,40}$/.test(post)||!['p','reel','tv'].includes(kind)){
+    box.textContent='Instagramの投稿IDを指定してください。';report();return;
+  }
+  var url='https://www.instagram.com/'+kind+'/'+post+'/';
+  var quote=document.createElement('blockquote');
+  quote.className='instagram-media';
+  quote.setAttribute('data-instgrm-permalink',url);
+  quote.setAttribute('data-instgrm-version','14');
+  quote.setAttribute('style','background:#fff;border:0;border-radius:3px;margin:0 auto;max-width:540px;min-width:326px;padding:0;width:calc(100% - 2px);');
+  var link=document.createElement('a');
+  link.href=url;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Instagramで見る';
+  quote.appendChild(link);box.appendChild(quote);
+  var script=document.createElement('script');
+  script.src='https://www.instagram.com/embed.js';script.async=true;
+  script.onload=function(){if(window.instgrm&&instgrm.Embeds)instgrm.Embeds.process();report();};
+  script.onerror=report;
+  document.body.appendChild(script);
+  report();
+})();
+</script>
+</body>
+</html>
